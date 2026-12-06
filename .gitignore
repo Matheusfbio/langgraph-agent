@@ -8,4 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Environment variables
+.env
 .env.env
+
+# LangGraph local state
+.langgraph_api/

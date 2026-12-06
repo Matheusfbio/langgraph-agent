@@ -1,3 +1,4 @@
+import os
 from dotenv import load_dotenv
 from typing import Annotated, Literal, TypedDict
 from langgraph.graph import StateGraph, START, END
@@ -9,7 +10,13 @@ from pydantic import BaseModel, Field
 load_dotenv()
 
 # 1. Initialize the LLM
-llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.0, max_tokens=300)
+llm = ChatOpenAI(
+    model="deepseek/deepseek-v4.1-flash-1017",
+    temperature=0.0,
+    max_tokens=1000,
+    openai_api_key=os.getenv("OPENROUTER_API_KEY"),
+    openai_api_base="https://openrouter.ai/api/v1",
+)
 
 # 2. Define the State for the graph
 # We add 'next_node' to hold the decision from our new initial router.
