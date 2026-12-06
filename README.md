@@ -1,6 +1,6 @@
 # 🤖 Sistema de Atendimento Inteligente com LangGraph
 
-Um sistema completo de atendimento ao cliente que utiliza **LangGraph** para criar workflows inteligentes com grafos e estado persistente. O sistema classifica automaticamente consultas e roteia para agentes especializados, com monitoramento via **LangSmith**.
+Um sistema completo de atendimento ao cliente que utiliza **LangGraph** para criar workflows inteligentes com grafos e estado persistente. O sistema classifica automaticamente consultas e roteia para os agentes especializados.
 
 ## 🎯 Sobre o Projeto
 
@@ -24,7 +24,8 @@ Este projeto demonstra como construir workflows de IA complexos usando LangGraph
 ## 📋 Pré-requisitos
 
 - Python 3.11+
-- Chave da API OpenAI
+- Chave da API OpenRouter
+- Chave da API LangSmith
 - UV instalado
 
 ### Instalação do UV
@@ -43,12 +44,14 @@ pip install uv
 ## 🚀 Instalação e Configuração
 
 ### 1. Clone o repositório
+
 ```bash
 git clone https://github.com/seu-usuario/langgraph-customer-service.git
 cd langgraph-customer-service
 ```
 
 ### 2. Configure o ambiente com UV
+
 ```bash
 # Cria ambiente virtual e instala dependências
 uv sync
@@ -60,18 +63,20 @@ source .venv/bin/activate  # Linux/macOS
 ```
 
 ### 3. Configure as variáveis de ambiente
-```bash
-# Crie o arquivo .env
-cp .env.example .env
 
-# Edite o arquivo .env e adicione suas chaves
-OPENAI_API_KEY=sk-sua-chave-aqui
-LANGSMITH_API_KEY=sua-chave-langsmith
-LANGCHAIN_TRACING_V2=true
-LANGCHAIN_PROJECT=customer-service-workflow
+```bash
+# Crie o arquivo .env a partir do exemplo
+cp .env.example .env
 ```
 
+Preencha `OPENROUTER_API_KEY` e `LANGSMITH_API_KEY` no `.env`. O exemplo já configura o tracing para o endpoint LangSmith, o agente `testess` e o ambiente `production`. O ID do agente deve existir e estar acessível pela chave LangSmith fornecida.
+
+O LangGraph e o LangChain instrumentam automaticamente as execuções quando `LANGSMITH_TRACING=true` está configurado. Não defina `LANGSMITH_PROJECT`, `LANGCHAIN_PROJECT` ou `LANGCHAIN_SESSION` junto com o direcionamento por agente.
+
+> Nunca compartilhe ou faça commit do arquivo `.env`; ele contém credenciais. O `.env` já está no `.gitignore`.
+
 ### 4. Execute com LangGraph Studio (Recomendado)
+
 ```bash
 # Inicia o LangGraph Studio
 langgraph dev
@@ -79,21 +84,20 @@ langgraph dev
 # Acesse http://localhost:8123 para ver a interface visual
 ```
 
-
 ## 📁 Estrutura do Projeto
 
 ```
 langgraph-customer-service/
 ├── agent.py                # Workflow principal do LangGraph
 ├── main.py                 # Script para execução local (opcional)
-├── langgraph.json         # Configuração do LangGraph Studio
-├── pyproject.toml         # Configuração do UV e dependências
-├── requirements.txt       # Lista de dependências (gerada pelo UV)
-├── .env                   # Variáveis de ambiente
-├── .env.example          # Exemplo de variáveis de ambiente
-├── .gitignore            # Arquivos ignorados pelo Git
-├── .python-version       # Versão do Python (3.13)
-└── README.md             # Este arquivo
+├── langgraph.json          # Configuração do LangGraph Studio
+├── pyproject.toml          # Configuração do UV e dependências
+├── requirements.txt        # Lista de dependências
+├── .env                    # Variáveis de ambiente (não versionar)
+├── .env.example            # Exemplo de variáveis de ambiente
+├── .gitignore              # Arquivos ignorados pelo Git
+├── .python-version         # Versão do Python
+└── README.md               # Este arquivo
 ```
 
 ## ⚙️ Configuração do LangGraph Studio
@@ -114,6 +118,7 @@ O arquivo `langgraph.json` define a configuração para o LangGraph Studio:
 ```
 
 ### Explicação da Configuração:
+
 - **graphs**: Define o ponto de entrada do workflow (`agent:app`)
 - **python_version**: Especifica Python 3.13
 - **env**: Localização do arquivo de variáveis de ambiente
@@ -153,6 +158,7 @@ dev-dependencies = [
 ## 🖥️ LangGraph Studio - Desenvolvimento Visual
 
 ### Comandos Principais:
+
 ```bash
 # Iniciar o LangGraph Studio
 langgraph dev
@@ -165,6 +171,7 @@ langgraph dev --port 8124
 ```
 
 ### Recursos do LangGraph Studio:
+
 - **Interface Visual**: Veja o grafo do workflow em tempo real
 - **Debug Interativo**: Execute step-by-step e inspecione estados
 - **Monitoramento**: Acompanhe execuções e performance
@@ -175,7 +182,7 @@ langgraph dev --port 8124
 
 ### Exemplo de Interação
 
-```bash
+```text
 You: Hello
 Assistant: Hello! Welcome to our customer service center. I'm here to help you with any technical or financial questions you might have. How can I assist you today?
 
@@ -197,6 +204,7 @@ Assistant: I'd be happy to help you with your billing information. To access you
 ## 🧩 Componentes Principais
 
 ### State (Estado Compartilhado)
+
 ```python
 class State(TypedDict):
     messages: Annotated[list, add_messages]
@@ -205,10 +213,12 @@ class State(TypedDict):
 ```
 
 ### Pydantic Models
+
 - **InitialRouter**: Decide entre receptionist/classifier
 - **MessageClassifier**: Classifica como technical/financial
 
 ### Nodes (Funções do Workflow)
+
 - `route_initial_message`: Router principal
 - `receptionist_agent`: Agente de recepção
 - `classify_message`: Classificador de consultas
